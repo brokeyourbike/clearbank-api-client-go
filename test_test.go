@@ -21,6 +21,44 @@ import (
 //go:embed testdata/bad-request.json
 var badRequest []byte
 
+func TestTestAuthentication(t *testing.T) {
+	mockHttpClient := clearbank.NewMockHttpClient(t)
+	client := clearbank.NewClient("token", clearbank.NewMockSigner(t),
+		clearbank.WithHTTPClient(mockHttpClient), clearbank.WithBaseURL("https://example.test"))
+
+	ctx := clearbank.RequestIdContext(context.Background(), "123")
+	resp := &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}
+	mockHttpClient.On("Do", mock.AnythingOfType("*http.Request")).Run(func(args mock.Arguments) {
+		req := args.Get(0).(*http.Request)
+		assert.Equal(t, http.MethodGet, req.Method)
+		assert.Equal(t, "https://example.test/v1/Test", req.URL.String())
+		assert.Equal(t, "Bearer token", req.Header.Get("Authorization"))
+		assert.Nil(t, req.Body)
+		assert.Empty(t, req.Header.Values("DigitalSignature"))
+		assert.Empty(t, req.Header.Values("X-Request-Id"))
+	}).Return(resp, nil).Once()
+
+	require.NoError(t, client.TestAuthentication(ctx))
+}
+
+func TestTestAuthenticationForbidden(t *testing.T) {
+	mockHttpClient := clearbank.NewMockHttpClient(t)
+	client := clearbank.NewClient("token", clearbank.NewMockSigner(t), clearbank.WithHTTPClient(mockHttpClient))
+	resp := &http.Response{StatusCode: http.StatusForbidden, Body: http.NoBody}
+	mockHttpClient.On("Do", mock.AnythingOfType("*http.Request")).Return(resp, nil).Once()
+
+	err := client.TestAuthentication(context.Background())
+	require.ErrorIs(t, err, clearbank.UnexpectedResponse{Status: http.StatusForbidden})
+}
+
+func TestTestAuthenticationInvalidURL(t *testing.T) {
+	client := clearbank.NewClient("token", clearbank.NewMockSigner(t),
+		clearbank.WithHTTPClient(clearbank.NewMockHttpClient(t)), clearbank.WithBaseURL("://invalid"))
+
+	err := client.TestAuthentication(context.Background())
+	require.ErrorContains(t, err, "failed to create request")
+}
+
 func TestTest(t *testing.T) {
 	mockSigner := clearbank.NewMockSigner(t)
 	mockHttpClient := clearbank.NewMockHttpClient(t)

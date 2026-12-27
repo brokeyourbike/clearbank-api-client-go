@@ -17,7 +17,12 @@ go get github.com/brokeyourbike/clearbank-api-client-go
 ```go
 client := clearbank.NewClient("token", signer)
 
-err := client.Test(clearbank.RequestIdContext(context.TODO(), "123"), "hello")
+// GET /v1/Test checks the API token.
+err := client.TestAuthentication(context.Background())
+require.NoError(t, err)
+
+// POST /v1/Test also verifies the signature on the message.
+err = client.Test(clearbank.RequestIdContext(context.TODO(), "123"), "hello")
 require.NoError(t, err)
 ```
 
