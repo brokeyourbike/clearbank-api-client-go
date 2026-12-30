@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/brokeyourbike/clearbank-api-client-go/compare/v1.1.0...v1.2.0) (2026-12-30)
+
+
+### Features
+
+* add GET /v1/Test authentication check ([b600cfd](https://github.com/brokeyourbike/clearbank-api-client-go/commit/b600cfdd79375721d2162d42f81d5a208b63d96f))
+* add GET /v1/Test authentication check ([384f09b](https://github.com/brokeyourbike/clearbank-api-client-go/commit/384f09b7e7b0f31628354ca1b4239585c8e0fb38))
+
 ## [1.1.0](https://github.com/brokeyourbike/clearbank-api-client-go/compare/v1.0.0...v1.1.0) (2026-07-17)
 
 
