@@ -38,29 +38,48 @@ const (
 	AccountStatusEnabled         AccountStatus        = "Enabled"
 	AccountStatusClosed          AccountStatus        = "Closed"
 	AccountStatusSuspended       AccountStatus        = "Suspended"
+	AccountStatusCBRestricted    AccountStatus        = "CBRestricted"
 	VirtualAccountStatusEnabled  VirtualAccountStatus = "Enabled"
 	VirtualAccountStatusDisabled VirtualAccountStatus = "Disabled"
 )
 
+type HALLink struct {
+	Name      string `json:"name"`
+	Href      string `json:"href"`
+	Templated bool   `json:"templated"`
+}
+
 type AccountBalance struct {
-	Name     string  `json:"name"`
-	Amount   float64 `json:"amount"`
-	Currency string  `json:"currency"`
-	Status   string  `json:"status"`
+	Name                 string  `json:"name"`
+	Amount               float64 `json:"amount"`
+	Currency             string  `json:"currency"`
+	Status               string  `json:"status"`
+	BalanceLastUpdatedAt *Time   `json:"balanceLastUpdatedAt,omitempty"`
 }
 
 type AccountResponse struct {
 	Account struct {
-		ID           uuid.UUID        `json:"id"`
-		Name         string           `json:"name"`
-		Owner        string           `json:"label"`
-		Type         string           `json:"type"`
-		Currency     []string         `json:"currency"`
-		Balances     []AccountBalance `json:"balances"`
-		Status       AccountStatus    `json:"status"`
-		StatusReason string           `json:"statusReason"`
-		IBAN         string           `json:"iban"`
+		ID                uuid.UUID        `json:"id"`
+		Name              string           `json:"name"`
+		Owner             string           `json:"label"`
+		Type              string           `json:"type"`
+		Currency          []string         `json:"currency"`
+		Balances          []AccountBalance `json:"balances"`
+		MinimumBalance    *AccountBalance  `json:"minimumBalance"`
+		ProductType       string           `json:"productType"`
+		AccountSubType    string           `json:"accountSubType"`
+		LegalOwnerType    string           `json:"legalOwnerType"`
+		RelationshipType  string           `json:"relationshipType"`
+		Status            AccountStatus    `json:"status"`
+		StatusReason      string           `json:"statusReason"`
+		TimestampCreated  *Time            `json:"timestampCreated"`
+		TimestampModified *Time            `json:"timestampModified"`
+		IBAN              string           `json:"iban"`
+		BBAN              string           `json:"bban"`
+		UPIC              string           `json:"upic"`
+		CUID              string           `json:"cuid"`
 	} `json:"account"`
+	HALLinks []HALLink `json:"halLinks"`
 }
 
 func (c *client) FetchAccount(ctx context.Context, accountID uuid.UUID) (data AccountResponse, err error) {
@@ -77,16 +96,27 @@ func (c *client) FetchAccount(ctx context.Context, accountID uuid.UUID) (data Ac
 
 type AccountsResponse struct {
 	Accounts []struct {
-		ID           uuid.UUID        `json:"id"`
-		Name         string           `json:"name"`
-		Owner        string           `json:"label"`
-		Type         string           `json:"type"`
-		Currency     []string         `json:"currency"`
-		Balances     []AccountBalance `json:"balances"`
-		Status       AccountStatus    `json:"status"`
-		StatusReason string           `json:"statusReason"`
-		IBAN         string           `json:"iban"`
+		ID                uuid.UUID        `json:"id"`
+		Name              string           `json:"name"`
+		Owner             string           `json:"label"`
+		Type              string           `json:"type"`
+		Currency          []string         `json:"currency"`
+		Balances          []AccountBalance `json:"balances"`
+		MinimumBalance    *AccountBalance  `json:"minimumBalance"`
+		ProductType       string           `json:"productType"`
+		AccountSubType    string           `json:"accountSubType"`
+		LegalOwnerType    string           `json:"legalOwnerType"`
+		RelationshipType  string           `json:"relationshipType"`
+		Status            AccountStatus    `json:"status"`
+		StatusReason      string           `json:"statusReason"`
+		TimestampCreated  *Time            `json:"timestampCreated"`
+		TimestampModified *Time            `json:"timestampModified"`
+		IBAN              string           `json:"iban"`
+		BBAN              string           `json:"bban"`
+		UPIC              string           `json:"upic"`
+		CUID              string           `json:"cuid"`
 	} `json:"accounts"`
+	HALLinks []HALLink `json:"halLinks"`
 }
 
 func (c *client) FetchAccounts(ctx context.Context, pageNum int, pageSize int) (data AccountsResponse, err error) {
@@ -106,9 +136,14 @@ func (c *client) FetchAccounts(ctx context.Context, pageNum int, pageSize int) (
 type AccountUsageType string
 
 const (
-	AccountUsageTypeYourFunds            AccountUsageType = "YourFunds"
-	AccountUsageTypeSegregatedDesignated AccountUsageType = "SegregatedDesignated"
-	AccountUsageTypeSegregatedPooled     AccountUsageType = "SegregatedPooled"
+	AccountUsageTypeYourFunds             AccountUsageType = "YourFunds"
+	AccountUsageTypeSegregatedDesignated  AccountUsageType = "SegregatedDesignated"
+	AccountUsageTypeSegregatedPooled      AccountUsageType = "SegregatedPooled"
+	AccountUsageTypeClientMoneyPooled     AccountUsageType = "ClientMoneyPooled"
+	AccountUsageTypeClientMoneyDesignated AccountUsageType = "ClientMoneyDesignated"
+	AccountUsageTypeSafeguardedPooled     AccountUsageType = "SafeguardedPooled"
+	AccountUsageTypeSafeguardedDesignated AccountUsageType = "SafeguardedDesignated"
+	AccountUsageTypeClientSuspense        AccountUsageType = "ClientSuspense"
 )
 
 type CreateAccountPayload struct {
@@ -167,14 +202,19 @@ func (c *client) UpdateAccountCOP(ctx context.Context, accountID uuid.UUID, payl
 
 type VirtualAccountResponse struct {
 	Account struct {
-		ID         uuid.UUID            `json:"id"`
-		Name       string               `json:"name"`
-		Owner      string               `json:"label"`
-		Type       string               `json:"type"`
-		Status     VirtualAccountStatus `json:"status"`
-		Currencies []string             `json:"currency"`
-		IBAN       string               `json:"iban"`
+		ID                 uuid.UUID            `json:"id"`
+		Name               string               `json:"name"`
+		Owner              string               `json:"label"`
+		Type               string               `json:"type"`
+		Status             VirtualAccountStatus `json:"status"`
+		Currencies         []string             `json:"currency"`
+		IBAN               string               `json:"iban"`
+		BBAN               string               `json:"bban"`
+		UPIC               string               `json:"upic"`
+		CUID               string               `json:"cuid"`
+		ExternalIdentifier string               `json:"externalIdentifier"`
 	} `json:"account"`
+	HALLinks []HALLink `json:"halLinks"`
 }
 
 func (c *client) FetchVirtualAccount(ctx context.Context, accountID, virtualAccountID uuid.UUID) (data VirtualAccountResponse, err error) {
@@ -190,14 +230,19 @@ func (c *client) FetchVirtualAccount(ctx context.Context, accountID, virtualAcco
 
 type VirtualAccountsResponse struct {
 	Accounts []struct {
-		ID         uuid.UUID            `json:"id"`
-		Name       string               `json:"name"`
-		Owner      string               `json:"label"`
-		Type       string               `json:"type"`
-		Status     VirtualAccountStatus `json:"status"`
-		Currencies []string             `json:"currency"`
-		IBAN       string               `json:"iban"`
+		ID                 uuid.UUID            `json:"id"`
+		Name               string               `json:"name"`
+		Owner              string               `json:"label"`
+		Type               string               `json:"type"`
+		Status             VirtualAccountStatus `json:"status"`
+		Currencies         []string             `json:"currency"`
+		IBAN               string               `json:"iban"`
+		BBAN               string               `json:"bban"`
+		UPIC               string               `json:"upic"`
+		CUID               string               `json:"cuid"`
+		ExternalIdentifier string               `json:"externalIdentifier"`
 	} `json:"accounts"`
+	HALLinks []HALLink `json:"halLinks"`
 }
 
 func (c *client) FetchVirtualAccountsFor(ctx context.Context, accountID uuid.UUID, pageNum int, pageSize int) (data VirtualAccountsResponse, err error) {
