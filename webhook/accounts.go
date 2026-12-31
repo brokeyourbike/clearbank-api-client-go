@@ -15,6 +15,10 @@ const (
 	AccountTypeInstitution      AccountType = "InstitutionAccount"
 )
 
+type AccountCustomer struct {
+	CustomerID uuid.UUID `json:"CustomerId"`
+}
+
 // AccountCreatedPayload
 // This webhook confirms the account has been created
 type AccountCreatedPayload struct {
@@ -25,8 +29,11 @@ type AccountCreatedPayload struct {
 		IBAN string `json:"IBAN" validate:"required"`
 		BBAN string `json:"BBAN" validate:"required"`
 	} `json:"AccountIdentifiers" validate:"required"`
-	TimestampCreated clearbank.Time `json:"TimestampCreated" validate:"required"`
-	AccountType      AccountType    `json:"AccountType" validate:"required"`
+	TimestampCreated clearbank.Time    `json:"TimestampCreated" validate:"required"`
+	AccountType      AccountType       `json:"AccountType" validate:"required"`
+	LegalOwnerType   string            `json:"LegalOwnerType"`
+	RelationshipType string            `json:"RelationshipType"`
+	Customers        []AccountCustomer `json:"Customers"`
 }
 
 type DisabledReason string
