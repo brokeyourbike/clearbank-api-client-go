@@ -1,8 +1,6 @@
 module github.com/brokeyourbike/clearbank-api-client-go
 
-go 1.24.0
-
-toolchain go1.24.11
+go 1.25.0
 
 require (
 	cloud.google.com/go/kms v1.21.0
@@ -28,7 +26,7 @@ require (
 	golang.org/x/crypto v0.46.0 // indirect
 	golang.org/x/net v0.48.0 // indirect
 	golang.org/x/sys v0.39.0 // indirect
-	golang.org/x/text v0.32.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
 	google.golang.org/api v0.225.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20251202230838-ff82c1b0f217 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20251202230838-ff82c1b0f217 // indirect
